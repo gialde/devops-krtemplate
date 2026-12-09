@@ -2,7 +2,10 @@ import os
 import psycopg2
 from flask import Flask
 
+APP_VERSION = "1.1.0-Kondratenko"
+
 app = Flask(__name__)
+
 
 def get_connection():
     return psycopg2.connect(
@@ -12,9 +15,11 @@ def get_connection():
         password=os.getenv("POSTGRES_PASSWORD", "app"),
     )
 
+
 @app.route("/health")
 def health():
     return "ok\n"
+
 
 @app.route("/")
 def index():
@@ -30,4 +35,4 @@ def index():
             count = cur.fetchone()[0]
     finally:
         conn.close()
-    return f"Hello from Docker, Кондратенко! Visits: {count}\n"
+    return f"Hello from Docker, Кондратенко! [v{APP_VERSION}] Visits: {count}\n"
