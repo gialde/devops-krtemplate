@@ -1,0 +1,5 @@
+app_image: "ghcr.io/gialde/devops-ci-app"
+app_tag: "cb7690f941a4d816f0c8e0e85dd83ac8cbbb110dca4e0e377002535127fed160"
+app_container_name: "devops-ci-app"
+app_host_port: 5000
+app_internal_port: 5000
