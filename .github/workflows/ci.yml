@@ -35,16 +35,24 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/devops-ci-app:latest
             ghcr.io/${{ github.repository_owner }}/devops-ci-app:${{ github.sha }}
 
-  deploy:
+    deploy:
     needs: image
-    runs-on: self-hosted
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, devops-vm]
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-devops-vm
+      cancel-in-progress: false
+    env:
+      VM_HOST: 192.168.56.101
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Run Ansible playbook
+        with:
+          persist-credentials: false
+      - name: Deploy with Ansible
         working-directory: ansible
-        env:
-          ANSIBLE_HOST_KEY_CHECKING: "True"
-        run: |
-          ansible-playbook site.yml --become
+        run: ansible-playbook site.yml -e "app_tag=$GITHUB_SHA"
+      - name: Check through Nginx
+        run: curl -fsSkL --max-time 10 "http://$VM_HOST/health"
